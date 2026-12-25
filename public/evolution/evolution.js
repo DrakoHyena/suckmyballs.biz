@@ -62,23 +62,21 @@ class EvoModel extends Entity {
 }
 
 
-for (let i = 0; i < 2; i++) {
-    let enemy = new EvoModel(window.innerWidth * .5, window.innerHeight * .5, playerEntity.maxHealth, playerEntity.size)
-    enemy.speed *= 1
-    entities.push(enemy)
-    enemy.onDead = () => {
-        enemy.health = enemy.maxHealth;
-        enemy.x = Math.random() * window.innerWidth;
-        enemy.y = Math.random() * window.innerHeight;
-        enemy.team = 0
-        playerEntity.health = playerEntity.maxHealth;
-        evoPlayer.loadModel(evoRenderer.renderModel(true))
-        playerWins++;
-        playerWinsEle.innerHTML = playerWins;
-    }
-
-
+let enemy = new EvoModel(window.innerWidth * .5, window.innerHeight * .5, playerEntity.maxHealth, playerEntity.size)
+enemy.speed *= 1
+entities.push(enemy)
+enemy.onDead = () => {
+    enemy.health = enemy.maxHealth;
+    enemy.x = Math.random() * window.innerWidth;
+    enemy.y = Math.random() * window.innerHeight;
+    enemy.team = 0
+    playerEntity.health = playerEntity.maxHealth;
+    evoPlayer.loadModel(evoRenderer.renderModel(true))
+    playerWins++;
+    playerWinsEle.innerHTML = playerWins;
 }
+
+
 const evoInputSchema = new MicroAIU16Schema([5, 5, 3, 3]) // xDist | yDist | health ratio | enemy health ratio
 const evoOutputSchema = new MicroAIU16Schema([1, 1, 1, 1, 1, 5, 5, 1]) // up | down | left | right | firing | targX | targY | padding
 const evoRenderer = new MicroAIU16Renderer(evoInputSchema, evoOutputSchema)
