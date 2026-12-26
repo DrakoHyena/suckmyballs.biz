@@ -92,28 +92,15 @@ class MicroAIU16Renderer {
         } else {
             const out = this.data.slice();
             const dims = this.inputKeyArr.length;
-            const mins = new Array(dims).fill(Infinity);
-            const maxs = new Array(dims).fill(-Infinity);
+            const maxs = this.inputKeyArr.map(b => (1 << b) - 1);
             const queue = new Uint16Array(out.length);
             let tail = 0;
 
-            // fill queue and find bounds
             for (let idx = 0; idx < out.length; idx++) {
-                if (out[idx] === 0) continue;
-                queue[tail++] = idx;
-
-                const coords = this.inputSchema.unpack(idx);
-                for (let f = 0; f < dims; f++) {
-                    if (coords[f] < mins[f]) mins[f] = coords[f];
-                    if (coords[f] > maxs[f]) maxs[f] = coords[f];
-                }
+                if (out[idx] !== 0) queue[tail++] = idx;
             }
+            if (tail === 0) throw new Error("Cannot render empty model");
 
-            if (tail === 0) {
-                throw new Error("Cannot render empty model");
-            }
-
-            // Ripple outward to fill dead space
             let head = 0;
             while (head < tail) {
                 const idx = queue[head++];
@@ -123,7 +110,7 @@ class MicroAIU16Renderer {
                 for (let f = 0; f < dims; f++) {
                     const orig = coords[f];
 
-                    if (orig > mins[f]) {
+                    if (orig > 0) {
                         coords[f] = orig - 1;
                         const next = this.inputSchema.pack(coords);
                         if (out[next] === 0) {
@@ -131,7 +118,6 @@ class MicroAIU16Renderer {
                             queue[tail++] = next;
                         }
                     }
-
                     if (orig < maxs[f]) {
                         coords[f] = orig + 1;
                         const next = this.inputSchema.pack(coords);
@@ -339,61 +325,57 @@ class MicroAIU8Renderer {
             if (!i) throw new Error("Cannot render empty model");
             model = out.subarray(0, i).toBase64();
         } else {
-            const out = this.data.slice();
-            const dims = this.inputKeyArr.length;
-            const mins = new Array(dims).fill(Infinity);
-            const maxs = new Array(dims).fill(-Infinity);
-            const queue = new Uint8Array(out.length);
-            let tail = 0;
+            let s = performance.now();
+            let model;
 
-            // fill queue and find bounds
-            for (let idx = 0; idx < out.length; idx++) {
-                if (out[idx] === 0) continue;
-                queue[tail++] = idx;
+            if (!fillDeadspace) {
+                const out = new Uint16Array(this.data.length);
+                let i = 0;
+                for (const num of this.data) if (num) out[i++] = num;
+                if (!i) throw new Error("Cannot render empty model");
+                model = new Uint8Array(out.buffer, 0, i * 2).toBase64();
+            } else {
+                const out = this.data.slice();
+                const dims = this.inputKeyArr.length;
+                const maxs = this.inputKeyArr.map(b => (1 << b) - 1);
+                const queue = new Uint8Array(out.length);
+                let tail = 0;
 
-                const coords = this.inputSchema.unpack(idx);
-                for (let f = 0; f < dims; f++) {
-                    if (coords[f] < mins[f]) mins[f] = coords[f];
-                    if (coords[f] > maxs[f]) maxs[f] = coords[f];
+                for (let idx = 0; idx < out.length; idx++) {
+                    if (out[idx] !== 0) queue[tail++] = idx;
+                }
+                if (tail === 0) throw new Error("Cannot render empty model");
+
+                let head = 0;
+                while (head < tail) {
+                    const idx = queue[head++];
+                    const val = out[idx];
+                    const coords = this.inputSchema.unpack(idx);
+
+                    for (let f = 0; f < dims; f++) {
+                        const orig = coords[f];
+
+                        if (orig > 0) {
+                            coords[f] = orig - 1;
+                            const next = this.inputSchema.pack(coords);
+                            if (out[next] === 0) {
+                                out[next] = val;
+                                queue[tail++] = next;
+                            }
+                        }
+                        if (orig < maxs[f]) {
+                            coords[f] = orig + 1;
+                            const next = this.inputSchema.pack(coords);
+                            if (out[next] === 0) {
+                                out[next] = val;
+                                queue[tail++] = next;
+                            }
+                        }
+
+                        coords[f] = orig;
+                    }
                 }
             }
-
-            if (tail === 0) {
-                throw new Error("Cannot render empty model");
-            }
-
-            // Ripple outward to fill dead space
-            let head = 0;
-            while (head < tail) {
-                const idx = queue[head++];
-                const val = out[idx];
-                const coords = this.inputSchema.unpack(idx);
-
-                for (let f = 0; f < dims; f++) {
-                    const orig = coords[f];
-
-                    if (orig > mins[f]) {
-                        coords[f] = orig - 1;
-                        const next = this.inputSchema.pack(coords);
-                        if (out[next] === 0) {
-                            out[next] = val;
-                            queue[tail++] = next;
-                        }
-                    }
-
-                    if (orig < maxs[f]) {
-                        coords[f] = orig + 1;
-                        const next = this.inputSchema.pack(coords);
-                        if (out[next] === 0) {
-                            out[next] = val;
-                            queue[tail++] = next;
-                        }
-                    }
-
-                    coords[f] = orig;
-                }
-            }
-
             model = out.toBase64();
         }
 
