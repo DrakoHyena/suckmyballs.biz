@@ -1,8 +1,6 @@
 import { playerInputs, playerEntity } from "/evolution/main.js"
-import { dist } from "/evolution/util.js"
-import { renderGame } from "/evolution/drawing.js"
-import { MicroAIU8Schema, MicroAIU8Renderer, MicroAIU8Player, MicroAIU16Schema, MicroAIU16Renderer, MicroAIU16Player } from "/evolution/microai.js"
-import { entities, Entity, TargetNearest, TestBModel, OrbitModel } from "/evoltuion/entity.js"
+import { MicroAIU16Schema, MicroAIU16Renderer, MicroAIU16Player } from "/evolution/microai.js"
+import { entities, Entity } from "/evoltuion/entity.js"
 
 const entityOneWinsEle = document.getElementById("entityOneWins");
 const entityOneImportModelEle = document.getElementById("entityOneImportModel");
