@@ -22,8 +22,14 @@
             position: absolute;
             left: 0;
             top: 0;
+            max-width: 300px;
             background: rgba(255, 255, 255, 0.25);
             color: gold;
+        }
+
+        .ui>* {
+            opacity: 0.5;
+            ;
         }
     </style>
 </head>
@@ -33,12 +39,24 @@
     <canvas id="canvas"></canvas>
 
     <div class="ui">
-        <p>Player wins: <span id="playerWins">0</span> </p>
-        <p>AI wins: <span id="aiWins">0</span> </p>
-        <button id="exportModel">Export Model</button>
-        <button id="importModel">Import Model</button>
-        <br>
         <button id="pauseTraining">Pause Training (Paused)</button>
+        <p>Note, whenever training is active, your inputs are constantly being recorded to the model</p>
+        <br>
+        <p>Entity 1 (Player):</p>
+        <p>Wins: <span id="entityOneWins">0</span> </p>
+        <button id="entityOneImportModel">Import Model</button>
+        <br>
+        <button id="entityOneReset">Reset</button>
+        <p>Entity 2 (Enemy):</p>
+        <p>Wins: <span id="entityTwoWins">0</span> </p>
+        <button id="entityTwoImportPartialModel">Import Partial Model</button>
+        <button id="entityTwoExportPartialModel">Export Partial Model</button>
+        <br>
+        <button id="entityTwoImportModel">Import Model</button>
+        <button id="entityTwoExportModel">Export Model</button>
+        <br>
+        <button id="entityTwoReset">Reset</button>
+
     </div>
 </body>
 
