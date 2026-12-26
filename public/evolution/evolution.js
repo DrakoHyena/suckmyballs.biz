@@ -1,6 +1,6 @@
 import { playerInputs, playerEntity } from "/evolution/main.js"
 import { MicroAIU16Schema, MicroAIU16Renderer, MicroAIU16Player } from "/evolution/microai.js"
-import { entities, Entity } from "/evoltuion/entity.js"
+import { entities, Entity } from "/evolution/entity.js"
 
 const entityOneWinsEle = document.getElementById("entityOneWins");
 const entityOneImportModelEle = document.getElementById("entityOneImportModel");
